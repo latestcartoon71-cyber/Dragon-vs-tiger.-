@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dragon vs Tiger</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+  margin:0;
+  padding:0;
+  width:100%;
+  min-height:100%;
+  font-family:Arial,Helvetica,sans-serif;
+  background:#080808;
+  color:#fff;
+}
+
+body{
+  overflow-x:hidden;
+}
+
+/* =========================
+   BACKGROUND
+========================= */
+
+.page{
+  min-height:100vh;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.025) 25%,transparent 25%) 0 0/70px 70px,
+    linear-gradient(225deg,rgba(255,255,255,.025) 25%,transparent 25%) 0 0/70px 70px,
+    linear-gradient(315deg,rgba(255,255,255,.025) 25%,transparent 25%) 0 0/70px 70px,
+    linear-gradient(45deg,rgba(255,255,255,.025) 25%,transparent 25%) 0 0/70px 70px,
+    #090909;
+}
+
+/* =========================
+   START SCREEN
+========================= */
+
+.start-screen{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:25px;
+  position:relative;
+  overflow:hidden;
+}
+
+.start-glow{
+  position:absolute;
+  width:350px;
+  height:350px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,196,50,.2),transparent 65%);
+  filter:blur(10px);
+}
+
+.logo{
+  text-align:center;
+  position:relative;
+  z-index:2;
+}
+
+.logo .small{
+  color:#ddd;
+  font-size:20px;
+  font-weight:800;
+  letter-spacing:4px;
+}
+
+.logo h1{
+  margin:5px 0 2px;
+  font-size:clamp(48px,13vw,100px);
+  line-height:.9;
+  font-weight:1000;
+  letter-spacing:-3px;
+  background:linear-gradient(#fff9b1,#ffd633 42%,#a86500 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  text-shadow:0 5px 20px rgba(255,183,0,.25);
+}
+
+.logo h2{
+  margin:0 0 35px;
+  font-size:clamp(22px,5vw,38px);
+  color:#fff;
+  letter-spacing:5px;
+}
+
+.start-button{
+  border:2px solid #ffdc4d;
+  border-radius:12px;
+  padding:18px 55px;
+  min-width:230px;
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:2px;
+  color:#171000;
+  background:linear-gradient(#fff4a4,#ffd21c,#bd7800);
+  box-shadow:
+    0 0 0 3px rgba(255,208,41,.15),
+    0 12px 35px rgba(255,178,0,.28);
+  cursor:pointer;
+  transition:.2s;
+}
+
+.start-button:active{
+  transform:scale(.95);
+}
+
+.demo-note{
+  margin-top:18px;
+  color:#aaa;
+  font-size:12px;
+}
+
+/* =========================
+   GAME
+========================= */
+
+.game{
+  display:none;
+  min-height:100vh;
+  padding-bottom:25px;
+}
+
+.game.active{
+  display:block;
+}
+
+.topbar{
+  height:62px;
+  padding:8px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:linear-gradient(#151515,#090909);
+  border-bottom:1px solid #343434;
+  position:sticky;
+  top:0;
+  z-index:50;
+}
+
+.game-logo{
+  font-size:20px;
+  font-weight:1000;
+  color:#ffd52d;
+  letter-spacing:1px;
+}
+
+.balance{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid #6b5517;
+  border-radius:20px;
+  padding:7px 12px;
+  background:#161209;
+  color:#ffd63b;
+  font-weight:bold;
+}
+
+.coin{
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:radial-gradient(circle,#fff8aa 10%,#ffd21d 40%,#a86600 100%);
+  border:2px solid #fff0a0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:#704700;
+  font-size:10px;
+}
+
+/* =========================
+   TABLE
+========================= */
+
+.table-wrap{
+  width:min(720px,100%);
+  margin:auto;
+  padding:15px 10px;
+}
+
+.table{
+  position:relative;
+  min-height:480px;
+  border:5px solid #bc8124;
+  border-radius:24px;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at center,#315a87 0,#192f55 45%,#111a2c 100%);
+  box-shadow:
+    inset 0 0 50px rgba(0,0,0,.6),
+    0 10px 30px rgba(0,0,0,.7);
+}
+
+/* decorative dragon/tiger */
+
+.table:before{
+  content:"DRAGON";
+  position:absolute;
+  left:-25px;
+  top:155px;
+  font-size:72px;
+  font-weight:1000;
+  color:rgba(255,255,255,.025);
+  transform:rotate(-90deg);
+}
+
+.table:after{
+  content:"TIGER";
+  position:absolute;
+  right:-20px;
+  top:155px;
+  font-size:72px;
+  font-weight:1000;
+  color:rgba(255,255,255,.025);
+  transform:rotate(90deg);
+}
+
+.status{
+  text-align:center;
+  padding:12px 10px 3px;
+  font-size:13px;
+  color:#d8d8d8;
+  position:relative;
+  z-index:5;
+}
+
+.timer{
+  margin:4px auto 8px;
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#0c0c0c;
+  border:3px solid #f5c52d;
+  box-shadow:0 0 15px rgba(255,205,42,.25);
+  font-size:20px;
+  font-weight:900;
+  color:#fff;
+}
+
+.timer.red{
+  color:#ff4848;
+  border-color:#ff4141;
+}
+
+/* cards */
+
+.cards{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  padding:20px 14px 10px;
+  position:relative;
+  z-index:5;
+}
+
+.side{
+  text-align:center;
+}
+
+.side-name{
+  font-size:21px;
+  font-weight:1000;
+  letter-spacing:2px;
+  margin-bottom:8px;
+}
+
+.dragon-name{
+  color:#77d8ff;
+}
+
+.tiger-name{
+  color:#ffcb48;
+}
+
+.card-area{
+  min-height:145px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+}
+
+.card{
+  width:84px;
+  height:120px;
+  border-radius:9px;
+  background:#fff;
+  color:#111;
+  box-shadow:0 7px 12px rgba(0,0,0,.4);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:8px;
+  font-weight:900;
+  font-size:18px;
+}
+
+.card.red{
+  color:#d71920;
+}
+
+.card .center{
+  font-size:45px;
+  align-self:center;
+  margin-top:-5px;
+}
+
+.card.back{
+  background:
+    linear-gradient(45deg,#234e78 25%,transparent 25%) 0 0/10px 10px,
+    linear-gradient(-45deg,#234e78 25%,transparent 25%) 0 0/10px 10px,
+    #10283f;
+  border:4px solid #e8d8a0;
+}
+
+.winner{
+  animation:winnerPulse .7s infinite alternate;
+}
+
+@keyframes winnerPulse{
+  from{filter:brightness(1)}
+  to{filter:brightness(1.5);transform:translateY(-3px)}
+}
+
+.result{
+  text-align:center;
+  min-height:45px;
+  position:relative;
+  z-index:5;
+}
+
+.result-text{
+  display:inline-block;
+  padding:8px 20px;
+  border-radius:20px;
+  background:rgba(0,0,0,.55);
+  border:1px solid #8e6a20;
+  color:#ffd83d;
+  font-weight:900;
+  font-size:17px;
+}
+
+/* =========================
+   BETTING
+========================= */
+
+.betting{
+  padding:5px 12px 0;
+  position:relative;
+  z-index:10;
+}
+
+.section-title{
+  text-align:center;
+  font-size:12px;
+  color:#aaa;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  margin:5px 0 8px;
+}
+
+.bet-options{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:7px;
+}
+
+.bet{
+  min-height:72px;
+  border-radius:10px;
+  border:2px solid #555;
+  color:#fff;
+  background:linear-gradient(#272727,#121212);
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+}
+
+.bet strong{
+  display:block;
+  font-size:17px;
+  margin-top:10px;
+}
+
+.bet span{
+  display:block;
+  font-size:11px;
+  color:#aaa;
+  margin-top:4px;
+}
+
+.bet.dragon.selected{
+  border-color:#54cfff;
+  box-shadow:0 0 16px rgba(60,200,255,.35);
+}
+
+.bet.tiger.selected{
+  border-color:#ffc72e;
+  box-shadow:0 0 16px rgba(255,199,46,.35);
+}
+
+.bet.tie.selected{
+  border-color:#ff69c8;
+  box-shadow:0 0 16px rgba(255,80,190,.3);
+}
+
+/* chips */
+
+.chips{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:10px 0;
+}
+
+.chip{
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  border:4px dashed #fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  font-weight:1000;
+  cursor:pointer;
+  color:#fff;
+  box-shadow:0 4px 8px rgba(0,0,0,.5);
+}
+
+.chip.selected{
+  transform:translateY(-5px);
+  box-shadow:0 0 15px rgba(255,220,50,.7);
+}
+
+.c10{background:#d21d39}
+.c50{background:#0873b9}
+.c100{background:#15944d}
+.c500{background:#7620a7}
+.c1000{background:#d98d10}
+
+/* action */
+
+.bet-info{
+  text-align:center;
+  margin:5px 0;
+  color:#ddd;
+  font-size:13px;
+}
+
+.bet-info b{
+  color:#ffd52e;
+}
+
+.action{
+  display:flex;
+  gap:8px;
+}
+
+.action button{
+  flex:1;
+  height:48px;
+  border:0;
+  border-radius:9px;
+  font-size:15px;
+  font-weight:1000;
+  cursor:pointer;
+}
+
+.place{
+  color:#170e00;
+  background:linear-gradient(#fff09a,#ffcb20,#b46e00);
+}
+
+.clear{
+  background:#292929;
+  color:#ddd;
+  border:1px solid #555 !important;
+}
+
+/* =========================
+   HISTORY
+========================= */
+
+.history{
+  width:min(720px,100%);
+  margin:10px auto;
+  padding:0 12px;
+}
+
+.history-box{
+  background:#111;
+  border:1px solid #333;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.history-head{
+  padding:10px;
+  color:#ffd333;
+  font-weight:900;
+  border-bottom:1px solid #292929;
+}
+
+.history-list{
+  display:flex;
+  padding:10px;
+  gap:7px;
+  overflow-x:auto;
+}
+
+.history-ball{
+  min-width:34px;
+  height:34px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  font-weight:900;
+}
+
+.hd{
+  background:#167aa7;
+}
+
+.ht{
+  background:#b87a0b;
+}
+
+.hx{
+  background:#9b1973;
+}
+
+/* =========================
+   POPUP
+========================= */
+
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.82);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:100;
+  padding:20px;
+}
+
+.overlay.show{
+  display:flex;
+}
+
+.popup{
+  width:min(380px,100%);
+  background:linear-gradient(#202020,#0d0d0d);
+  border:2px solid #c99522;
+  border-radius:18px;
+  padding:25px 18px;
+  text-align:center;
+  box-shadow:0 20px 70px #000;
+}
+
+.popup h2{
+  margin:0 0 10px;
+  color:#ffd637;
+}
+
+.popup p{
+  color:#ccc;
+}
+
+.popup-card{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  margin:15px 0;
+}
+
+.popup button{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:8px;
+  background:linear-gradient(#ffe875,#e5a800);
+  font-weight:1000;
+  cursor:pointer;
+}
+
+/* =========================
+   DESKTOP
+========================= */
+
+@media(min-width:700px){
+  .table{
+    min-height:520px;
+  }
+
+  .cards{
+    padding-top:30px;
+  }
+
+  .card{
+    width:105px;
+    height:145px;
+  }
+
+  .card .center{
+    font-size:55px;
+  }
+
+  .betting{
+    width:min(680px,100%);
+    margin:auto;
+  }
+}
+
+@media(max-width:380px){
+  .table{
+    min-height:440px;
+  }
+
+  .card{
+    width:70px;
+    height:102px;
+    font-size:15px;
+  }
+
+  .card .center{
+    font-size:38px;
+  }
+
+  .card-area{
+    min-height:120px;
+  }
+
+  .chip{
+    width:43px;
+    height:43px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+  <!-- ================= START SCREEN ================= -->
+
+  <section class="start-screen" id="startScreen">
+    <div class="start-glow"></div>
+
+    <div class="logo">
+      <div class="small">WELCOME TO</div>
+      <h1>DRAGON</h1>
+      <h2>VS TIGER</h2>
+
+      <button class="start-button" onclick="startGame()">
+        START GAME
+      </button>
+
+      <div class="demo-note">
+        Virtual demo game • No real money
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================= GAME ================= -->
+
+  <main class="game" id="game">
+
+    <header class="topbar">
+      <div class="game-logo">🐉 DRAGON • TIGER 🐅</div>
+
+      <div class="balance">
+        <span class="coin">C</span>
+        <span id="balance">10,000</span>
+      </div>
+    </header>
+
+
+    <div class="table-wrap">
+
+      <section class="table">
+
+        <div class="status" id="status">
+          Place your virtual bet
+        </div>
+
+        <div class="timer" id="timer">
+          15
+        </div>
+
+
+        <div class="cards">
+
+          <!-- DRAGON -->
+
+          <div class="side">
+            <div class="side-name dragon-name">
+              🐉 DRAGON
+            </div>
+
+            <div class="card-area" id="dragonCards">
+              <div class="card back">
+                <span>?</span>
+                <div class="center">♦</div>
+                <span>?</span>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- TIGER -->
+
+          <div class="side">
+            <div class="side-name tiger-name">
+              🐅 TIGER
+            </div>
+
+            <div class="card-area" id="tigerCards">
+              <div class="card back">
+                <span>?</span>
+                <div class="center">♠</div>
+                <span>?</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+
+        <div class="result">
+          <div class="result-text" id="resultText">
+            Waiting for bets...
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+
+    <!-- ================= BET AREA ================= -->
+
+    <section class="betting">
+
+      <div class="section-title">
+        Select your prediction
+      </div>
+
+      <div class="bet-options">
+
+        <button class="bet dragon" onclick="selectBet('dragon')">
+          <strong>🐉 DRAGON</strong>
+          <span>1 : 1</span>
+        </button>
+
+        <button class="bet tie" onclick="selectBet('tie')">
+          <strong>⚡ TIE</strong>
+          <span>1 : 11</span>
+        </button>
+
+        <button class="bet tiger" onclick="selectBet('tiger')">
+          <strong>🐅 TIGER</strong>
+          <span>1 : 1</span>
+        </button>
+
+      </div>
+
+
+      <div class="section-title">
+        Select virtual chip
+      </div>
+
+      <div class="chips">
+
+        <button class="chip c10 selected" onclick="selectChip(10,this)">
+          10
+        </button>
+
+        <button class="chip c50" onclick="selectChip(50,this)">
+          50
+        </button>
+
+        <button class="chip c100" onclick="selectChip(100,this)">
+          100
+        </button>
+
+        <button class="chip c500" onclick="selectChip(500,this)">
+          500
+        </button>
+
+        <button class="chip c1000" onclick="selectChip(1000,this)">
+          1K
+        </button>
+
+      </div>
+
+
+      <div class="bet-info">
+        Selected bet:
+        <b id="selectedBetText">None</b>
+        &nbsp; | &nbsp;
+        Amount:
+        <b id="betAmount">10</b>
+      </div>
+
+
+      <div class="action">
+        <button class="clear" onclick="clearBet()">
+          CLEAR
+        </button>
+
+        <button class="place" onclick="placeBet()">
+          PLACE BET
+        </button>
+      </div>
+
+    </section>
+
+
+    <!-- ================= HISTORY ================= -->
+
+    <section class="history">
+
+      <div class="history-box">
+
+        <div class="history-head">
+          RESULT HISTORY
+        </div>
+
+        <div class="history-list" id="historyList">
+          <div class="history-ball hd">D</div>
+          <div class="history-ball ht">T</div>
+          <div class="history-ball hd">D</div>
+          <div class="history-ball hx">X</div>
+          <div class="history-ball ht">T</div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- ================= RESULT POPUP ================= -->
+
+  <div class="overlay" id="resultOverlay">
+
+    <div class="popup">
+
+      <h2 id="popupTitle">
+        DRAGON WINS!
+      </h2>
+
+      <p id="popupMessage">
+        Congratulations!
+      </p>
+
+      <div class="popup-card" id="popupCards">
+      </div>
+
+      <button onclick="newRound()">
+        NEW ROUND
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+/* ==========================================
+   GAME STATE
+========================================== */
+
+let balance = 10000;
+let selectedBet = null;
+let selectedChip = 10;
+let currentBetAmount = 10;
+let roundRunning = false;
+let countdown = 15;
+let timerInterval = null;
+
+const suits = [
+  {symbol:"♥", red:true},
+  {symbol:"♦", red:true},
+  {symbol:"♣", red:false},
+  {symbol:"♠", red:false}
+];
+
+const ranks = [
+  {name:"A",value:14},
+  {name:"2",value:2},
+  {name:"3",value:3},
+  {name:"4",value:4},
+  {name:"5",value:5},
+  {name:"6",value:6},
+  {name:"7",value:7},
+  {name:"8",value:8},
+  {name:"9",value:9},
+  {name:"10",value:10},
+  {name:"J",value:11},
+  {name:"Q",value:12},
+  {name:"K",value:13}
+];
+
+
+/* ==========================================
+   START GAME
+========================================== */
+
+function startGame(){
+
+  document.getElementById("startScreen").style.display="none";
+
+  document.getElementById("game").classList.add("active");
+
+  startRound();
+}
+
+
+/* ==========================================
+   START ROUND
+========================================== */
+
+function startRound(){
+
+  roundRunning = true;
+
+  countdown = 15;
+
+  selectedBet = null;
+
+  currentBetAmount = 10;
+
+  updateBetUI();
+
+  document.getElementById("resultText").textContent =
+    "Place your virtual bet...";
+
+  document.getElementById("status").textContent =
+    "BETTING OPEN";
+
+  document.getElementById("dragonCards").innerHTML =
+    createBackCard("♦");
+
+  document.getElementById("tigerCards").innerHTML =
+    createBackCard("♠");
+
+  document.getElementById("timer").textContent = countdown;
+
+  clearInterval(timerInterval);
+
+  timerInterval = setInterval(()=>{
+
+    countdown--;
+
+    document.getElementById("timer").textContent = countdown;
+
+    if(countdown <= 5){
+      document.getElementById("timer").classList.add("red");
+    }else{
+      document.getElementById("timer").classList.remove("red");
+    }
+
+    if(countdown <= 0){
+
+      clearInterval(timerInterval);
+
+      finishRound();
+
+    }
+
+  },1000);
+}
+
+
+/* ==========================================
+   SELECT BET
+========================================== */
+
+function selectBet(type){
+
+  if(!roundRunning){
+    return;
+  }
+
+  selectedBet = type;
+
+  document.querySelectorAll(".bet").forEach(btn=>{
+    btn.classList.remove("selected");
+  });
+
+  document.querySelector(".bet."+type).classList.add("selected");
+
+  updateBetUI();
+}
+
+
+/* ==========================================
+   SELECT CHIP
+========================================== */
+
+function selectChip(amount,element){
+
+  if(!roundRunning){
+    return;
+  }
+
+  selectedChip = amount;
+
+  currentBetAmount = amount;
+
+  document.querySelectorAll(".chip").forEach(chip=>{
+    chip.classList.remove("selected");
+  });
+
+  element.classList.add("selected");
+
+  updateBetUI();
+}
+
+
+/* ==========================================
+   BET UI
+========================================== */
+
+function updateBetUI(){
+
+  let text = "None";
+
+  if(selectedBet === "dragon"){
+    text = "DRAGON";
+  }
+
+  if(selectedBet === "tiger"){
+    text = "TIGER";
+  }
+
+  if(selectedBet === "tie"){
+    text = "TIE";
+  }
+
+  document.getElementById("selectedBetText").textContent = text;
+
+  document.getElementById("betAmount").textContent =
+    currentBetAmount;
+
+  document.getElementById("balance").textContent =
+    balance.toLocaleString();
+}
+
+
+/* ==========================================
+   PLACE BET
+========================================== */
+
+function placeBet(){
+
+  if(!roundRunning){
+    alert("Betting is closed.");
+    return;
+  }
+
+  if(!selectedBet){
+    alert("Please select Dragon, Tiger or Tie.");
+    return;
+  }
+
+  if(currentBetAmount > balance){
+    alert("Not enough virtual coins.");
+    return;
+  }
+
+  balance -= currentBetAmount;
+
+  document.getElementById("status").textContent =
+    "BET PLACED: " +
+    selectedBet.toUpperCase() +
+    " • " +
+    currentBetAmount;
+
+  updateBetUI();
+}
+
+
+/* ==========================================
+   CLEAR BET
+========================================== */
+
+function clearBet(){
+
+  if(!roundRunning){
+    return;
+  }
+
+  selectedBet = null;
+
+  document.querySelectorAll(".bet").forEach(btn=>{
+    btn.classList.remove("selected");
+  });
+
+  updateBetUI();
+}
+
+
+/* ==========================================
+   RANDOM CARD
+========================================== */
+
+function randomCard(){
+
+  const rank =
+    ranks[Math.floor(Math.random()*ranks.length)];
+
+  const suit =
+    suits[Math.floor(Math.random()*suits.length)];
+
+  return {
+    rank:rank,
+    suit:suit
+  };
+}
+
+
+/* ==========================================
+   CARD HTML
+========================================== */
+
+function createCard(card, isWinner=false){
+
+  return `
+    <div class="card ${card.suit.red ? "red":""} ${isWinner ? "winner":""}">
+      <span>${card.rank.name}${card.suit.symbol}</span>
+
+      <div class="center">
+        ${card.suit.symbol}
+      </div>
+
+      <span style="align-self:flex-end">
+        ${card.rank.name}
+      </span>
+    </div>
+  `;
+}
+
+
+function createBackCard(symbol){
+
+  return `
+    <div class="card back">
+      <span>?</span>
+      <div class="center">${symbol}</div>
+      <span>?</span>
+    </div>
+  `;
+}
+
+
+/* ==========================================
+   FINISH ROUND
+========================================== */
+
+function finishRound(){
+
+  roundRunning = false;
+
+  document.getElementById("status").textContent =
+    "DEALING CARDS...";
+
+  setTimeout(()=>{
+
+    const dragon = randomCard();
+    const tiger = randomCard();
+
+    let winner;
+
+    if(dragon.rank.value > tiger.rank.value){
+      winner = "dragon";
+    }
+    else if(tiger.rank.value > dragon.rank.value){
+      winner = "tiger";
+    }
+    else{
+      winner = "tie";
+    }
+
+    showCards(dragon,tiger,winner);
+
+    calculateResult(winner);
+
+  },700);
+}
+
+
+/* ==========================================
+   SHOW CARDS
+========================================== */
+
+function showCards(dragon,tiger,winner){
+
+  document.getElementById("dragonCards").innerHTML =
+    createCard(dragon,winner==="dragon");
+
+  document.getElementById("tigerCards").innerHTML =
+    createCard(tiger,winner==="tiger");
+
+  let result;
+
+  if(winner==="dragon"){
+    result = "🐉 DRAGON WINS";
+  }
+  else if(winner==="tiger"){
+    result = "🐅 TIGER WINS";
+  }
+  else{
+    result = "⚡ TIE";
+  }
+
+  document.getElementById("resultText").textContent = result;
+
+  addHistory(winner);
+}
+
+
+/* ==========================================
+   RESULT / PAYOUT
+========================================== */
+
+function calculateResult(winner){
+
+  let message = "";
+  let payout = 0;
+
+  if(selectedBet === null){
+
+    message =
+      "No bet was placed this round.";
+
+  }
+  else if(selectedBet === winner){
+
+    if(winner === "tie"){
+      payout = currentBetAmount * 11;
+    }
+    else{
+      payout = currentBetAmount * 2;
+    }
+
+    balance += payout;
+
+    message =
+      "You won " +
+      payout.toLocaleString() +
+      " virtual coins!";
+
+  }
+  else{
+
+    message =
+      "Better luck next round!";
+
+  }
+
+  document.getElementById("balance").textContent =
+    balance.toLocaleString();
+
+  document.getElementById("popupTitle").textContent =
+    winner === "dragon"
+      ? "🐉 DRAGON WINS!"
+      : winner === "tiger"
+        ? "🐅 TIGER WINS!"
+        : "⚡ IT'S A TIE!";
+
+  document.getElementById("popupMessage").textContent =
+    message;
+
+  document.getElementById("resultOverlay").classList.add("show");
+}
+
+
+/* ==========================================
+   HISTORY
+========================================== */
+
+function addHistory(winner){
+
+  const list =
+    document.getElementById("historyList");
+
+  const ball =
+    document.createElement("div");
+
+  ball.className =
+    "history-ball " +
+    (winner==="dragon"
+      ? "hd"
+      : winner==="tiger"
+        ? "ht"
+        : "hx");
+
+  ball.textContent =
+    winner==="dragon"
+      ? "D"
+      : winner==="tiger"
+        ? "T"
+        : "X";
+
+  list.prepend(ball);
+
+  while(list.children.length > 12){
+    list.removeChild(list.lastChild);
+  }
+}
+
+
+/* ==========================================
+   NEW ROUND
+========================================== */
+
+function newRound(){
+
+  document
+    .getElementById("resultOverlay")
+    .classList.remove("show");
+
+  document
+    .getElementById("timer")
+    .classList.remove("red");
+
+  startRound();
+}
+
+
+/* ==========================================
+   PREVENT DOUBLE TAP ZOOM
+========================================== */
+
+let lastTouchEnd = 0;
+
+document.addEventListener("touchend",function(event){
+
+  const now = Date.now();
+
+  if(now-lastTouchEnd <= 300){
+    event.preventDefault();
+  }
+
+  lastTouchEnd = now;
+
+},{passive:false});
+
+</script>
+
+</body>
+</html>
